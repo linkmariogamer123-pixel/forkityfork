@@ -306,6 +306,9 @@ export interface BookLayout {
   imageViewerGesture?: ImageViewerGesture;
   volumeKeysToFlip: boolean;
   maxColumnCount: number;
+  /* Start every chapter on the first page of a two-page spread (the left one,
+     or the right one in a right-to-left book). Reflowable books only. */
+  chapterStartsOnSpread: boolean;
   maxInlineSize: number;
   maxBlockSize: number;
   writingMode: WritingMode;

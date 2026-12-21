@@ -315,6 +315,12 @@ const layoutPanelItems = [
     section: 'Page',
   },
   {
+    id: 'settings.layout.chapterStartsOnSpread',
+    labelKey: _('Start Chapters on a New Spread'),
+    keywords: ['chapter', 'spread', 'left', 'page', 'two', 'foldable', 'start'],
+    section: 'Page',
+  },
+  {
     id: 'settings.layout.maxInlineSize',
     labelKey: _('Maximum Column Width'),
     keywords: ['width', 'max', 'inline', 'size', 'column'],

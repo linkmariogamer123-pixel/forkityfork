@@ -128,3 +128,33 @@ export const setCoverSpread = (book: BookDoc, keepCoverSpread: boolean) => {
   if (!cover || cover.pageSpread === 'center') return;
   cover.pageSpread = keepCoverSpread ? '' : book.dir === 'rtl' ? 'right' : 'left';
 };
+
+// The side each chapter had before setChapterStartSide gave it one, by section id
+const ownSides = new WeakMap<BookDoc, Map<string, SectionItem['pageSpread']>>();
+
+/**
+ * Starts every chapter of a reflowable book on the first page of a spread
+ * (the left one, or the right one right to left) instead of on whichever page
+ * the chapter before it ended. A chapter the book already gives a side keeps
+ * it. `rendererSections` are the paginator's own copies of the sections, which
+ * it makes for chapters it splits into chunks.
+ */
+export const setChapterStartSide = (
+  book: BookDoc,
+  enabled: boolean,
+  rendererSections: SectionItem[] = [],
+) => {
+  if (book.rendition?.layout === 'pre-paginated') return;
+  let own = ownSides.get(book);
+  if (!own) {
+    own = new Map();
+    for (const { id, pageSpread } of book.sections) if (!pageSpread) own.set(id, pageSpread);
+    ownSides.set(book, own);
+  }
+  const side = book.dir === 'rtl' ? 'right' : 'left';
+  for (const section of [...book.sections, ...rendererSections]) {
+    if (!own.has(section.id)) continue;
+    if (enabled) section.pageSpread = side;
+    else section.pageSpread = own.get(section.id);
+  }
+};

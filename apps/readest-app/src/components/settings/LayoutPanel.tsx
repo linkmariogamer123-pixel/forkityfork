@@ -13,6 +13,7 @@ import { isCJKEnv } from '@/utils/misc';
 import { applyViewportUnits, getStyles } from '@/utils/style';
 import { getDirection } from '@/libs/document';
 import { getMaxInlineSize } from '@/utils/config';
+import { setChapterStartSide } from '@/utils/spread';
 import { saveViewSettings } from '@/helpers/settings';
 import { getBookDirFromWritingMode, getBookLangCode } from '@/utils/book';
 import { MIGHT_BE_RTL_LANGS } from '@/services/constants';
@@ -67,6 +68,9 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
     viewSettings.compactMarginRightPx,
   );
   const [maxColumnCount, setMaxColumnCount] = useState(viewSettings.maxColumnCount);
+  const [chapterStartsOnSpread, setChapterStartsOnSpread] = useState(
+    viewSettings.chapterStartsOnSpread,
+  );
   const [maxInlineSize, setMaxInlineSize] = useState(viewSettings.maxInlineSize);
   const [maxBlockSize, setMaxBlockSize] = useState(viewSettings.maxBlockSize);
   const [writingMode, setWritingMode] = useState(viewSettings.writingMode);
@@ -140,6 +144,7 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
       gapPercent: setGapPercent,
       columnGapPx: setColumnGapPx,
       maxColumnCount: setMaxColumnCount,
+      chapterStartsOnSpread: setChapterStartsOnSpread,
       maxInlineSize: setMaxInlineSize,
       maxBlockSize: setMaxBlockSize,
       overrideLayout: setOverrideLayout,
@@ -329,6 +334,23 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
     view?.renderer.setAttribute('max-inline-size', `${getMaxInlineSize(newViewSettings)}px`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [maxColumnCount]);
+
+  useEffect(() => {
+    if (chapterStartsOnSpread === viewSettings.chapterStartsOnSpread) return;
+    saveViewSettings(
+      envConfig,
+      bookKey,
+      'chapterStartsOnSpread',
+      chapterStartsOnSpread,
+      false,
+      false,
+    );
+    const bookDoc = bookData?.bookDoc;
+    if (!view || !bookDoc?.sections) return;
+    setChapterStartSide(bookDoc, chapterStartsOnSpread, view.renderer.sections);
+    view.renderer.render?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chapterStartsOnSpread]);
 
   useEffect(() => {
     if (maxInlineSize === viewSettings.maxInlineSize) return;
@@ -776,6 +798,13 @@ const LayoutPanel: React.FC<SettingsPanelPanelProp> = ({ bookKey, onRegisterRese
           min={1}
           max={4}
           data-setting-id='settings.layout.maxColumnCount'
+        />
+        <SettingsSwitchRow
+          label={_('Start Chapters on a New Spread')}
+          checked={chapterStartsOnSpread}
+          disabled={bookData?.isFixedLayout || maxColumnCount < 2}
+          onChange={() => setChapterStartsOnSpread(!chapterStartsOnSpread)}
+          data-setting-id='settings.layout.chapterStartsOnSpread'
         />
         <NumberInput
           label={viewSettings.vertical ? _('Maximum Column Height') : _('Maximum Column Width')}

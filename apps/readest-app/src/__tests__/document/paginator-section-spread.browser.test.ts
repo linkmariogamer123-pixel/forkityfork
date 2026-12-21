@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { BookDoc } from '@/libs/document';
 import type { Renderer } from '@/types/view';
+import { setChapterStartSide } from '@/utils/spread';
 
 // In a two-page spread a section continues beside the previous one's end. A
 // page break, or a spine `page-spread-*` property, decides which page of a
@@ -154,6 +155,48 @@ describe('paginator starts sections and page breaks on a new spread (browser)', 
     );
     expect(el.columnCount).toBe(2);
     expect(pageOf(el, 'b-0')).toBe(1);
+  });
+
+  // Start Chapters on a New Spread gives every section without its own side
+  // the first page of a spread, as a foldable's reader asked
+  const chapters = (dir = 'ltr') => ({
+    dir,
+    sections: [makeSection(fill('a', 3), { dir }), makeSection(fill('b', 2), { dir })].map(
+      (section, i) => Object.assign(section, { id: `s${i}`, pageSpread: undefined }),
+    ),
+  });
+  const asBookDoc = (book: Book) => book as unknown as BookDoc;
+
+  it('starts a chapter on a left page with Start Chapters on a New Spread', async () => {
+    const book = chapters();
+    setChapterStartSide(asBookDoc(book), true);
+    const el = await openAt(book, 1);
+    expect(pageOf(el, 'b-0')).toBe(4);
+    expect(pageOf(el, 'b-1')).toBe(5);
+  });
+
+  it('starts a right-to-left chapter on a right page with Start Chapters on a New Spread', async () => {
+    const book = chapters('rtl');
+    setChapterStartSide(asBookDoc(book), true);
+    const el = await openAt(book, 1);
+    expect(pageOf(el, 'b-0', 'rtl')).toBe(4);
+  });
+
+  it('moves an open chapter to a new spread when the setting is turned on and back', async () => {
+    const book = chapters();
+    const el = await openAt(book, 1);
+    expect(pageOf(el, 'b-0')).toBe(3);
+    const render = () => {
+      const stabilized = waitForStabilized(el as unknown as HTMLElement);
+      el.render?.();
+      return stabilized.then(() => frames(4));
+    };
+    setChapterStartSide(asBookDoc(book), true, el.sections);
+    await render();
+    expect(pageOf(el, 'b-0')).toBe(4);
+    setChapterStartSide(asBookDoc(book), false, el.sections);
+    await render();
+    expect(pageOf(el, 'b-0')).toBe(3);
   });
 
   it('starts a page-spread-left section on a left page', async () => {

@@ -1,4 +1,4 @@
-import { BookDoc, TOCItem } from '@/libs/document';
+import { BookDoc, SectionItem, TOCItem } from '@/libs/document';
 import { BookNote, BookSearchConfig, BookSearchResult } from '@/types/book';
 import { TTSGranularity } from '@/services/tts';
 import { TTS } from 'foliate-js/tts.js';
@@ -53,6 +53,8 @@ export interface Renderer extends HTMLElement {
     keepImages?: boolean;
   };
   columnCount?: number;
+  // The book's sections, with its own copies of those it splits into chunks
+  sections?: SectionItem[];
   open: (book: BookDoc) => Promise<void>;
   setAttribute: (name: string, value: string | number) => void;
   removeAttribute: (name: string) => void;

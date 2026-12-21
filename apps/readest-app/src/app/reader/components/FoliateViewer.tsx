@@ -134,7 +134,7 @@ import { eventDispatcher } from '@/utils/event';
 import { isFontType } from '@/utils/font';
 import { getScrollGapAttr } from '@/utils/webtoon';
 import { observeDynamicResources } from '@/utils/dynamicResources';
-import { setCoverSpread } from '@/utils/spread';
+import { setChapterStartSide, setCoverSpread } from '@/utils/spread';
 import { useMiddleClickAutoscroll } from '../hooks/useMiddleClickAutoscroll';
 import { useAutoScroll } from '../hooks/useAutoScroll';
 import { useAutoScrollSpeedGesture } from '../hooks/useAutoScrollSpeedGesture';
@@ -1158,6 +1158,8 @@ const FoliateViewer: React.FC<{
         // iPhone Duo's book pose picks the spread (see utils/duo).
         bookDoc.rendition.spread = getCurrentRendererLayout(viewSettings).spreadMode;
         setCoverSpread(bookDoc, viewSettings.keepCoverSpread);
+      } else if (bookDoc.sections) {
+        setChapterStartSide(bookDoc, viewSettings.chapterStartsOnSpread);
       }
 
       await view.open(bookDoc);
